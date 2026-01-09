@@ -1,0 +1,115 @@
+[gd_scene load_steps=3 format=3 uid="uid://bwq11hk4cgjp"]
+
+[ext_resource type="PackedScene" uid="uid://d3unncrcsd77s" path="res://UI/meta_upgrade_button.tscn" id="1_3ybt1"]
+[ext_resource type="Script" uid="uid://bulg0pm0ny78l" path="res://UI/meta_shop.gd" id="1_juvuj"]
+
+[node name="MetaShop" type="Control"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_juvuj")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -750.0
+offset_top = -450.0
+offset_right = 750.0
+offset_bottom = 450.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Button" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Return to menu"
+
+[node name="Button2" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Restart Run"
+
+[node name="Panel" type="Panel" parent="VBoxContainer"]
+custom_minimum_size = Vector2(1500, 900)
+layout_mode = 2
+
+[node name="MetaUpgradesTabContainer" type="TabContainer" parent="VBoxContainer/Panel"]
+custom_minimum_size = Vector2(1500, 900)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+current_tab = 0
+clip_tabs = false
+
+[node name="GeneralUpgrades" type="GridContainer" parent="VBoxContainer/Panel/MetaUpgradesTabContainer"]
+custom_minimum_size = Vector2(1400, 850)
+layout_mode = 2
+theme_override_constants/h_separation = 40
+theme_override_constants/v_separation = 10
+columns = 8
+metadata/_tab_index = 0
+
+[node name="AutoRollD20Button" parent="VBoxContainer/Panel/MetaUpgradesTabContainer/GeneralUpgrades" instance=ExtResource("1_3ybt1")]
+layout_mode = 2
+upgrade_name = "Auto Roll D20"
+internal_name = "auto_roll"
+max_level = 1
+
+[node name="AutoPickupDiceButton" parent="VBoxContainer/Panel/MetaUpgradesTabContainer/GeneralUpgrades" instance=ExtResource("1_3ybt1")]
+layout_mode = 2
+upgrade_name = "Auto Pickup Dice"
+internal_name = "hoover"
+max_level = 1
+
+[node name="ExtraCash" parent="VBoxContainer/Panel/MetaUpgradesTabContainer/GeneralUpgrades" instance=ExtResource("1_3ybt1")]
+layout_mode = 2
+upgrade_name = "Increase Souls Gained"
+internal_name = "extra_cash"
+
+[node name="HumanUpgrades" type="GridContainer" parent="VBoxContainer/Panel/MetaUpgradesTabContainer"]
+visible = false
+custom_minimum_size = Vector2(1400, 850)
+layout_mode = 2
+theme_override_constants/h_separation = 40
+theme_override_constants/v_separation = 10
+columns = 8
+metadata/_tab_index = 1
+
+[node name="HumanUnitUpgrade" parent="VBoxContainer/Panel/MetaUpgradesTabContainer/HumanUpgrades" instance=ExtResource("1_3ybt1")]
+layout_mode = 2
+upgrade_name = "Unit Upgrade"
+internal_name = "human_upgrade_unit_tier"
+
+[node name="HumanHP" parent="VBoxContainer/Panel/MetaUpgradesTabContainer/HumanUpgrades" instance=ExtResource("1_3ybt1")]
+layout_mode = 2
+upgrade_name = "HP Upgrade"
+internal_name = "human_upgrade_max_hp"
+
+[node name="HumanDiceSize" parent="VBoxContainer/Panel/MetaUpgradesTabContainer/HumanUpgrades" instance=ExtResource("1_3ybt1")]
+layout_mode = 2
+upgrade_name = "Dice Size"
+internal_name = "human_upgrade_dice_size"
+
+[node name="HumanDamageMod" parent="VBoxContainer/Panel/MetaUpgradesTabContainer/HumanUpgrades" instance=ExtResource("1_3ybt1")]
+layout_mode = 2
+upgrade_name = "Damage Modifier"
+internal_name = "human_upgrade_damage_modifier"
+
+[node name="HumanRollMod" parent="VBoxContainer/Panel/MetaUpgradesTabContainer/HumanUpgrades" instance=ExtResource("1_3ybt1")]
+layout_mode = 2
+upgrade_name = "Roll Modifier"
+internal_name = "human_upgrade_roll_modifier"
+
+[node name="HumanDiceCount" parent="VBoxContainer/Panel/MetaUpgradesTabContainer/HumanUpgrades" instance=ExtResource("1_3ybt1")]
+layout_mode = 2
+upgrade_name = "Damage Dice Count"
+internal_name = "human_upgrade_damage_dice_count"

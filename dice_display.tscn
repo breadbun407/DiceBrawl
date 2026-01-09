@@ -1,0 +1,128 @@
+[gd_scene load_steps=4 format=3 uid="uid://icpcmufm0dpx"]
+
+[ext_resource type="Script" uid="uid://ddh34msl3iohh" path="res://dice_display.gd" id="1_qesp0"]
+[ext_resource type="Texture2D" uid="uid://dw02lodwb0lkd" path="res://assets/d20_20_render_3.png" id="3_82ml4"]
+[ext_resource type="PackedScene" uid="uid://c7kl8x810h7bc" path="res://damage_dice/damage_dice.tscn" id="63_u8kkl"]
+
+[node name="DiceDisplay" type="Control" node_paths=PackedStringArray("damage_dice_container")]
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+script = ExtResource("1_qesp0")
+damage_dice_scene = ExtResource("63_u8kkl")
+damage_dice_container = NodePath("DamageDiceContainer")
+dice_throw_force = 800.0
+
+[node name="DieSprite" type="Sprite2D" parent="."]
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("3_82ml4")
+centered = false
+offset = Vector2(180, 180)
+
+[node name="ModifierLabel" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 25)
+layout_mode = 0
+offset_left = -7.0
+offset_top = -30.0
+offset_right = 153.0
+offset_bottom = -5.0
+pivot_offset = Vector2(80, 0)
+mouse_filter = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+text = "Damage Modifier: "
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 71.0
+offset_top = -56.0
+offset_right = 306.0
+offset_bottom = 132.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DiceTypeLabel" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 25)
+layout_mode = 2
+mouse_filter = 1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+text = "DiceType - 1d6 + damage mod"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ResultLabel" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(235, 75)
+layout_mode = 2
+mouse_filter = 1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+text = "Rolled:
+Remaining: 100
+Total remaining:"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="RollLabel" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 50)
+layout_mode = 2
+mouse_filter = 1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+text = "WHOA - NAT 20"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="AttackLabel" type="Label" parent="VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 50)
+layout_mode = 2
+mouse_filter = 1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+text = "Attacked foe for x damage "
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CritParticles" type="CPUParticles2D" parent="."]
+emitting = false
+
+[node name="SfxPlayer" type="AudioStreamPlayer2D" parent="."]
+
+[node name="DamageDiceContainer" type="Node2D" parent="."]
+position = Vector2(75, 71)
+
+[node name="CooldownTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="GoblinContainer" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -98.0
+offset_right = -58.0
+offset_bottom = 40.0

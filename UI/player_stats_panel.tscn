@@ -1,0 +1,59 @@
+[gd_scene load_steps=4 format=3 uid="uid://b6rlf31y6100q"]
+
+[ext_resource type="Script" uid="uid://drpvdw22bknrq" path="res://UI/player_stats_panel.gd" id="1_i5134"]
+[ext_resource type="PackedScene" uid="uid://dh4olqisb762q" path="res://UI/stats_label.tscn" id="2_ckwlo"]
+[ext_resource type="PackedScene" uid="uid://oc8j87j3kc0o" path="res://UI/stats_button.tscn" id="3_apjn2"]
+
+[node name="PlayerStatsPanel" type="Panel"]
+custom_minimum_size = Vector2(200, 400)
+script = ExtResource("1_i5134")
+stats_label_scene = ExtResource("2_ckwlo")
+stats_button_scene = ExtResource("3_apjn2")
+
+[node name="StatsVboxContainer" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 200)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60.0
+offset_top = -100.0
+offset_right = 60.0
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StatsLabel" parent="StatsVboxContainer" instance=ExtResource("2_ckwlo")]
+visible = false
+layout_mode = 2
+
+[node name="StatsButton" parent="StatsVboxContainer" instance=ExtResource("3_apjn2")]
+visible = false
+layout_mode = 2
+
+[node name="StatsLabel2" parent="StatsVboxContainer" instance=ExtResource("2_ckwlo")]
+visible = false
+layout_mode = 2
+
+[node name="StatsButton2" parent="StatsVboxContainer" instance=ExtResource("3_apjn2")]
+visible = false
+layout_mode = 2
+
+[node name="StatsLabel3" parent="StatsVboxContainer" instance=ExtResource("2_ckwlo")]
+visible = false
+layout_mode = 2
+
+[node name="StatsButton3" parent="StatsVboxContainer" instance=ExtResource("3_apjn2")]
+visible = false
+layout_mode = 2
+
+[node name="StatsLabel4" parent="StatsVboxContainer" instance=ExtResource("2_ckwlo")]
+visible = false
+layout_mode = 2
+
+[node name="StatsButton4" parent="StatsVboxContainer" instance=ExtResource("3_apjn2")]
+visible = false
+layout_mode = 2

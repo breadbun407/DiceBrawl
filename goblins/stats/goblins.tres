@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EntityStats" load_steps=5 format=3 uid="uid://byj8mhwnjpkbg"]
+
+[ext_resource type="Texture2D" uid="uid://bcgrxx5i63vj7" path="res://assets/units/goblins/structures/Wood_Tower_Purple_single.png" id="1_6ovhj"]
+[ext_resource type="Script" uid="uid://xac8sotqns16" path="res://entity_stats.gd" id="1_eedhf"]
+[ext_resource type="PackedScene" uid="uid://dn6wmayrmd34s" path="res://goblins/goblin_scout.tscn" id="3_w1qmn"]
+[ext_resource type="PackedScene" uid="uid://cm7n2r8ppb2dl" path="res://goblins/big_goblin.tscn" id="4_c8uiy"]
+
+[resource]
+script = ExtResource("1_eedhf")
+race_type = "Goblins"
+unit_types = Dictionary[int, PackedScene]({
+1: ExtResource("3_w1qmn"),
+2: ExtResource("4_c8uiy")
+})
+race_structure = ExtResource("1_6ovhj")
+metadata/_custom_type_script = "uid://xac8sotqns16"

@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3 uid="uid://c7bdydrtu3a55"]
+
+[ext_resource type="Texture2D" uid="uid://dom70xp1om2xq" path="res://assets/icons/plain-dagger.png" id="1_7bm6g"]
+[ext_resource type="Script" uid="uid://ctw4qrcqfl427" path="res://UI/triumph_ability_container.gd" id="1_l833p"]
+
+[node name="TriumphAbilityContainer" type="Panel"]
+custom_minimum_size = Vector2(174, 50)
+offset_right = 174.0
+offset_bottom = 50.0
+mouse_filter = 2
+script = ExtResource("1_l833p")
+triumph_name = "Test Triumph"
+ability_icon_texture = ExtResource("1_7bm6g")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_right = 174.0
+offset_bottom = 50.0
+
+[node name="AbilityIcon" type="TextureRect" parent="HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("1_7bm6g")
+expand_mode = 4
+
+[node name="AbilityLabel" type="Label" parent="HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 50)
+layout_mode = 2
+text = "Name of ability"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

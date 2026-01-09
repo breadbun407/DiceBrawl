@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://oc8j87j3kc0o"]
+
+[node name="StatsButton" type="Button"]
+custom_minimum_size = Vector2(200, 60)
+offset_right = 8.0
+offset_bottom = 8.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+text = "StatButtonUpgrade"
+autowrap_mode = 3

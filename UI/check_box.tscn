@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bteidmc248tb8"]
+
+[node name="CheckBox" type="CheckBox"]
+offset_right = 24.0
+offset_bottom = 24.0
+mouse_filter = 2

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://dje6ajkmchakh"]
+
+[ext_resource type="Script" uid="uid://b85iuiwntwvet" path="res://units/humans/base_human.gd" id="1_ly8xa"]
+
+[node name="BaseHuman" type="Node2D"]
+script = ExtResource("1_ly8xa")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

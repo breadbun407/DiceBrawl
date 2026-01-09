@@ -1,0 +1,60 @@
+[gd_scene load_steps=4 format=3 uid="uid://bqma702bt34f3"]
+
+[ext_resource type="Script" uid="uid://bwg0h74qdh3yy" path="res://UI/upgrade_screen.gd" id="1_4erdf"]
+[ext_resource type="PackedScene" uid="uid://ccf84165xdxwt" path="res://UI/player_adventurer_select_icon.tscn" id="1_eq5oi"]
+[ext_resource type="PackedScene" uid="uid://b6rlf31y6100q" path="res://UI/player_stats_panel.tscn" id="3_crnhg"]
+
+[node name="UpgradeScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_4erdf")
+player_adventurer_select_icon_scene = ExtResource("1_eq5oi")
+player_stats_scene = ExtResource("3_crnhg")
+
+[node name="PlayerChoicePanel" type="Panel" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(950, 550)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PlayerChoicePanel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -331.0
+offset_right = 331.0
+offset_bottom = 132.0
+grow_horizontal = 2
+theme_override_constants/separation = 50
+
+[node name="Player1Container" type="VBoxContainer" parent="PlayerChoicePanel/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 355)
+layout_mode = 2
+
+[node name="Player2Container" type="VBoxContainer" parent="PlayerChoicePanel/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Player3Container" type="VBoxContainer" parent="PlayerChoicePanel/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Player4Container" type="VBoxContainer" parent="PlayerChoicePanel/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2

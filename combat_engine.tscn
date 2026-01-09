@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://crrhu1voi6in7"]
+
+[ext_resource type="Script" uid="uid://bcwuw4r2om5bp" path="res://combat_engine.gd" id="1_u1537"]
+
+[node name="CombatEngine" type="Node"]
+script = ExtResource("1_u1537")

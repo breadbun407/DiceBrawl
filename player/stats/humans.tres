@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EntityStats" load_steps=5 format=3 uid="uid://dirwiy4r1ynts"]
+
+[ext_resource type="Texture2D" uid="uid://da06bpsocub4a" path="res://assets/units/humans/structure/Tower_Red.png" id="1_gqh46"]
+[ext_resource type="Script" uid="uid://xac8sotqns16" path="res://entity_stats.gd" id="1_v7qeh"]
+[ext_resource type="PackedScene" uid="uid://c4ybwcikxwsh8" path="res://units/humans/squire.tscn" id="2_krbq2"]
+[ext_resource type="PackedScene" uid="uid://bdoegrx312wbo" path="res://units/humans/archer.tscn" id="3_gqh46"]
+
+[resource]
+script = ExtResource("1_v7qeh")
+race_type = "Human"
+unit_types = Dictionary[int, PackedScene]({
+1: ExtResource("2_krbq2"),
+2: ExtResource("3_gqh46")
+})
+race_structure = ExtResource("1_gqh46")
+max_hp = 150
+metadata/_custom_type_script = "uid://xac8sotqns16"

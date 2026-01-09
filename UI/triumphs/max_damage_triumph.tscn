@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3 uid="uid://b3ajtn8dbrpji"]
+
+[ext_resource type="Script" uid="uid://ukt6n4pb3e8y" path="res://UI/triumphs/max_damage_triumph.gd" id="1_3vpcx"]
+[ext_resource type="Texture2D" uid="uid://dom70xp1om2xq" path="res://assets/icons/plain-dagger.png" id="1_vf4y6"]
+
+[node name="MaxDamageTriumph" type="Panel"]
+offset_right = 178.0
+offset_bottom = 50.0
+script = ExtResource("1_3vpcx")
+triumph_name = "Kill Them All"
+ability_icon_texture = ExtResource("1_vf4y6")
+triumph_cost = 3
+ability_description = "All damage dice this turn deal maximum damage"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 1
+offset_right = 174.0
+offset_bottom = 50.0
+
+[node name="AbilityIcon" type="TextureRect" parent="HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+texture = ExtResource("1_vf4y6")
+expand_mode = 4
+
+[node name="AbilityLabel" type="Label" parent="HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 50)
+layout_mode = 2
+text = "Name of ability"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

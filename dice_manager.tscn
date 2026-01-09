@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://rap54ppt60hq"]
+
+[ext_resource type="Script" uid="uid://dyskeb3oy24pq" path="res://dice_manager.gd" id="1_p4n3s"]
+
+[node name="DiceManager" type="Node"]
+script = ExtResource("1_p4n3s")

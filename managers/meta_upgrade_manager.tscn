@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://nnrnbkpsxmgx"]
+
+[ext_resource type="Script" uid="uid://b7tqqhqrltkrh" path="res://managers/meta_upgrade_manager.gd" id="1_5q3e0"]
+
+[node name="MetaUpgradeManager" type="Node"]
+script = ExtResource("1_5q3e0")

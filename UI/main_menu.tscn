@@ -1,0 +1,107 @@
+[gd_scene load_steps=4 format=3 uid="uid://dovb5ll3qjmih"]
+
+[ext_resource type="Script" uid="uid://ce84oum2c28rh" path="res://UI/main_menu.gd" id="1_p8ccj"]
+[ext_resource type="PackedScene" uid="uid://ccf84165xdxwt" path="res://UI/player_adventurer_select_icon.tscn" id="2_d8nwk"]
+[ext_resource type="Texture2D" uid="uid://d0jo7h4emuyyr" path="res://tarot-06-the-lovers.png" id="2_tk8dj"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_p8ccj")
+
+[node name="StartRunPanel" type="Panel" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 80)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="StartRunPanel"]
+custom_minimum_size = Vector2(180, 80)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = -40.0
+offset_right = 90.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="StartButton" type="Button" parent="StartRunPanel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Start Run"
+
+[node name="QuitButton" type="Button" parent="StartRunPanel/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Quit"
+
+[node name="PlayerChoicePanel" type="Panel" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(950, 550)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PlayerChoicePanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -64.0
+offset_top = -64.0
+offset_right = 64.0
+offset_bottom = 64.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 50
+
+[node name="PlayerAdventurerSelectIcon" parent="PlayerChoicePanel/HBoxContainer" instance=ExtResource("2_d8nwk")]
+layout_mode = 2
+texture = ExtResource("2_tk8dj")
+adventurer_type = "Paladin"
+
+[node name="PlayerAdventurerSelectIcon2" parent="PlayerChoicePanel/HBoxContainer" instance=ExtResource("2_d8nwk")]
+layout_mode = 2
+texture = ExtResource("2_tk8dj")
+adventurer_type = "Ranger"
+
+[node name="PlayerAdventurerSelectIcon3" parent="PlayerChoicePanel/HBoxContainer" instance=ExtResource("2_d8nwk")]
+layout_mode = 2
+texture = ExtResource("2_tk8dj")
+adventurer_type = "Cleric"
+
+[node name="PlayerAdventurerSelectIcon4" parent="PlayerChoicePanel/HBoxContainer" instance=ExtResource("2_d8nwk")]
+layout_mode = 2
+texture = ExtResource("2_tk8dj")
+adventurer_type = "Elementalist"

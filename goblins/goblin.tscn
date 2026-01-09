@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3 uid="uid://dt3swoyt8s7wo"]
+
+[ext_resource type="Script" uid="uid://d1ehgo5m0qp8s" path="res://goblins/goblin.gd" id="1_v5qww"]
+[ext_resource type="Texture2D" uid="uid://bv7aqs1b7ls7b" path="res://dice/d6/red/D6_red_1.png" id="2_5ygka"]
+
+[node name="Goblin" type="Node2D"]
+script = ExtResource("1_v5qww")
+goblin_icon = ExtResource("2_5ygka")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

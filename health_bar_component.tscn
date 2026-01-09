@@ -1,0 +1,52 @@
+[gd_scene load_steps=4 format=3 uid="uid://cljxslu4njx7a"]
+
+[ext_resource type="Script" uid="uid://woqej2pxr6aj" path="res://health_bar_component.gd" id="1_l3ifk"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l3ifk"]
+bg_color = Color(1, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j3fkn"]
+bg_color = Color(0.38431373, 0.56078434, 0.16078432, 1)
+
+[node name="HealthBarComponent" type="ProgressBar"]
+custom_minimum_size = Vector2(140, 35)
+offset_right = 140.0
+offset_bottom = 35.0
+mouse_filter = 1
+theme_override_styles/background = SubResource("StyleBoxFlat_l3ifk")
+theme_override_styles/fill = SubResource("StyleBoxFlat_j3fkn")
+value = 50.0
+show_percentage = false
+script = ExtResource("1_l3ifk")
+
+[node name="BlackBackground" type="ColorRect" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 141.0
+offset_bottom = 36.0
+color = Color(0, 0, 0, 1)
+
+[node name="HPLabel" type="Label" parent="."]
+custom_minimum_size = Vector2(100, 30)
+layout_mode = 0
+offset_left = 18.0
+offset_top = 2.0
+offset_right = 124.0
+offset_bottom = 32.0
+text = "10000 / 10000"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HealthChangeTextLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 146.0
+offset_top = 6.0
+offset_right = 186.0
+offset_bottom = 29.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+
+[node name="TextPosMarker" type="Marker2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(144, 3)

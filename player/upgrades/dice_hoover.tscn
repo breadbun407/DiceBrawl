@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3 uid="uid://bo2lkuosxmbbu"]
+
+[ext_resource type="Script" uid="uid://crtv1bmeu40ku" path="res://player/upgrades/dice_hoover.gd" id="1_38rnn"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_m66gv"]
+radius = 40.0
+
+[sub_resource type="Gradient" id="Gradient_lifhx"]
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_1brw3"]
+gradient = SubResource("Gradient_lifhx")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0, 0.5)
+
+[node name="DiceHoover" type="Area2D"]
+script = ExtResource("1_38rnn")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_m66gv")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(-41.000004, -41.000008)
+scale = Vector2(1.25, 1.25)
+texture = SubResource("GradientTexture2D_1brw3")
+centered = false
