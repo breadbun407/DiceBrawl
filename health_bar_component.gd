@@ -8,8 +8,8 @@ extends ProgressBar
 @onready var hp_label: Label = $HPLabel
 @onready var black_background: ColorRect = $BlackBackground
 
-var entity
-var stats
+var entity: Node
+var stats: EntityStats
 
 func _ready() -> void:
 	await get_tree().process_frame
@@ -30,7 +30,7 @@ func _ready() -> void:
 
 	entity.health_changed.connect(_on_health_changed)
 
-func _on_health_changed(amount) -> void:
+func _on_health_changed(amount: int) -> void:
 	max_value = stats.max_hp
 	value = stats.current_hp
 
@@ -39,7 +39,7 @@ func _on_health_changed(amount) -> void:
 		update_hp_label()
 
 	health_change_text_label.text = str(amount)
-	var mod_colour
+	var mod_colour: Color
 	if amount > 0:
 		mod_colour = Color.RED
 	elif amount == 0:
@@ -50,7 +50,7 @@ func _on_health_changed(amount) -> void:
 	health_change_text_label.modulate = mod_colour
 	health_change_text_label.position = text_pos_marker.position
 
-	var tween = create_tween()
+	var tween := create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(health_change_text_label, "modulate:a", 1.0, 0.2)
 	tween.tween_property(health_change_text_label, "position:y", text_pos_marker.position.y - 40.0, 0.8).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -67,6 +67,6 @@ func update_hp_label() -> void:
 		hp_label.text = "%d / %d" % [stats.current_hp, stats.max_hp]
 
 func do_flash_effect() -> void:
-	var tween = create_tween()
+	var tween := create_tween()
 	modulate = Color(2,2,2,1)
 	tween.tween_property(self, "modulate", Color(1,1,1,1), 0.18).set_trans(Tween.TRANS_SINE)

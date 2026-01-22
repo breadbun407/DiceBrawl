@@ -29,10 +29,10 @@ func _gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed("left_click"):
 		RunManager.use_triumph(triumph_cost)
 
-func enable():
+func enable() -> void:
 	active = true
 	modulate = Color.WHITE
 
-func disable():
+func disable() -> void:
 	active = false
 	modulate = Color.GRAY

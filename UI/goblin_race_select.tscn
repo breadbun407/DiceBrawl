@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3 uid="uid://ih2qsk6rngxf"]
+
+[ext_resource type="Script" uid="uid://kh2j3hho6qcq" path="res://UI/goblin_race_select.gd" id="1_8c7vr"]
+[ext_resource type="Resource" uid="uid://byj8mhwnjpkbg" path="res://player/stats/goblins.tres" id="2_nuxyb"]
+[ext_resource type="Texture2D" uid="uid://bcgrxx5i63vj7" path="res://assets/units/goblins/structures/Wood_Tower_Purple_single.png" id="3_10psn"]
+
+[node name="GoblinRaceSelect" type="VBoxContainer"]
+custom_minimum_size = Vector2(286, 286)
+script = ExtResource("1_8c7vr")
+race_type = "Goblins"
+stats = ExtResource("2_nuxyb")
+race_texture = ExtResource("3_10psn")
+
+[node name="RaceLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Goblins"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RaceTextureRect" type="TextureRect" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 256)
+layout_mode = 2
+texture = ExtResource("3_10psn")
+stretch_mode = 5

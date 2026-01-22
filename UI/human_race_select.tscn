@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3 uid="uid://bsyq62b7bl1xv"]
+
+[ext_resource type="Script" uid="uid://bjjblex0bc2s4" path="res://UI/human_race_select.gd" id="1_e3h7y"]
+[ext_resource type="Resource" uid="uid://dirwiy4r1ynts" path="res://player/stats/humans.tres" id="2_hmbja"]
+[ext_resource type="Texture2D" uid="uid://da06bpsocub4a" path="res://assets/units/humans/structure/Tower_Red.png" id="2_vjduh"]
+
+[node name="HumanRaceSelect" type="VBoxContainer"]
+custom_minimum_size = Vector2(286, 286)
+offset_right = 128.0
+offset_bottom = 283.0
+script = ExtResource("1_e3h7y")
+race_type = "Humans"
+stats = ExtResource("2_hmbja")
+
+[node name="RaceLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Humans"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RaceTextureRect" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+texture = ExtResource("2_vjduh")
+stretch_mode = 5

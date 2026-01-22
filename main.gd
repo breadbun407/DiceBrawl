@@ -20,7 +20,7 @@ class_name Main
 
 @onready var background_texture: TextureRect = $BackgroundTexture
 
-var background_images = [
+var background_images := [
 	"res://assets/backgrounds/bob_ross.png",
 	"res://assets/backgrounds/fields.png",
 	"res://assets/backgrounds/monoliths.png",
@@ -31,15 +31,15 @@ var background_images = [
 	"res://assets/backgrounds/tree.png",
 ]
 
-var dice_display_scene = preload("res://dice_display.tscn")
+var dice_display_scene := preload("res://dice_display.tscn")
 
 enum EnemyTier { WEAK, NORMAL, STRONG, ELITE }
 
-var player_positions = []
-var enemy_positions = []
+var player_positions := []
+var enemy_positions := []
 
-var dice_hoover_scene = preload("uid://bo2lkuosxmbbu")
-var dice_hoover: bool = false
+var dice_hoover_scene := preload("uid://bo2lkuosxmbbu")
+var dice_hoover: bool = true
 
 
 func _ready() -> void:
@@ -55,6 +55,7 @@ func _ready() -> void:
 	enemy_pos_3,
 	enemy_pos_4
 	]
+	set_new_background()
 	spawn_player()
 
 	start_easy_combat()
@@ -64,22 +65,22 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("quit"):
 		get_tree().quit()
 
-func set_new_background():
-	var rand_index = randi_range(0, background_images.size() - 1)
-	var random_texture = background_images[rand_index]
+func set_new_background() -> void:
+	var rand_index := randi_range(0, background_images.size() - 1)
+	var random_texture: String = background_images[rand_index]
 	background_texture.texture = load(random_texture)
 
-func spawn_player():
-	var player_team = GameManager.player_team
+func spawn_player() -> void:
+	var player_team := GameManager.player_team
 	if player_team.is_empty():
 		player_team = ["humans"]
 	var count: int = 0
-	for player_type in player_team:
+	for player_type: String in player_team:
 
 		var player: Player = player_scene.instantiate()
 
 		# Get stats based on type
-		var stats_path = "res://player/stats/" + player_type + ".tres"
+		var stats_path := "res://player/stats/" + player_type + ".tres"
 		player.stats = load(stats_path)
 
 		player_container.add_child(player, true)
@@ -94,9 +95,9 @@ func spawn_player():
 		player.global_position = player_positions[count].global_position
 		count += 1
 
-func set_cooldown():
-	var players = get_tree().get_nodes_in_group("player")
-	var enemies = get_tree().get_nodes_in_group("enemies")
+func set_cooldown() -> void:
+	var players := get_tree().get_nodes_in_group("player")
+	var enemies := get_tree().get_nodes_in_group("enemies")
 
 	for player: Player in players:
 		player.dice_display.is_rolling = true
@@ -110,9 +111,9 @@ func set_cooldown():
 		enemy.dice_display.set_to_disabled()
 		enemy.dice_display.cooldown_timer.start()
 
-func start_easy_combat():
-	var num_enemies = randi_range(2, 2)
-	var enemy_tier = EnemyTier.WEAK
+func start_easy_combat() -> void:
+	var num_enemies := randi_range(2, 2)
+	var enemy_tier := EnemyTier.WEAK
 
 	for i in range(num_enemies):
 		spawn_enemy_with_tier(i, enemy_tier)
@@ -129,12 +130,12 @@ func start_easy_combat():
 
 	set_cooldown()
 
-func start_random_combat():
-	var num_enemies = randi_range(2, 4)
-	var encounter_difficulty = calculate_encounter_difficulty(num_enemies)
+func start_random_combat() -> void:
+	var num_enemies := randi_range(2, 4)
+	var encounter_difficulty := calculate_encounter_difficulty(num_enemies)
 
 	for i in range(num_enemies):
-		var tier = roll_enemy_tier(encounter_difficulty)
+		var tier := roll_enemy_tier(encounter_difficulty)
 		spawn_enemy_with_tier(i, tier)
 
 	# Wait one frame for all enemies to be added to scene tree
@@ -159,7 +160,7 @@ func calculate_encounter_difficulty(num_enemies: int) -> float:
 		_: return 1.0
 
 func roll_enemy_tier(difficulty_multiplier: float) -> EnemyTier:
-	var roll = randf()
+	var roll := randf()
 
 	# Adjust probabilities based on difficulty
 	if roll < 0.4 * difficulty_multiplier:
@@ -171,13 +172,13 @@ func roll_enemy_tier(difficulty_multiplier: float) -> EnemyTier:
 	else:
 		return EnemyTier.ELITE
 
-func spawn_enemy_with_tier(index: int, tier: EnemyTier):
+func spawn_enemy_with_tier(index: int, tier: EnemyTier) -> void:
 	var enemy: Enemy = enemy_scene.instantiate()
 
 	enemy_container.add_child(enemy, true)
 
 	# Generate stats based on tier
-	var stats = generate_stats_for_tier(tier)
+	var stats := generate_stats_for_tier(tier)
 
 	# Apply stats to enemy
 	enemy.stats = stats.duplicate()
@@ -192,12 +193,12 @@ func spawn_enemy_with_tier(index: int, tier: EnemyTier):
 
 	enemy.global_position = enemy_positions[index].global_position
 
-	var selection_shader = load("res://assets/shaders/selected.tres")
+	var selection_shader := load("res://assets/shaders/selected.tres")
 	enemy.sprite.material = selection_shader.duplicate()
 
 func generate_stats_for_tier(tier: EnemyTier) -> EntityStats:
-	var stats = EntityStats.new()
-	var goblin_stats = load("res://goblins/stats/goblins.tres")
+	var stats := EntityStats.new()
+	var goblin_stats := load("res://player/stats/goblins.tres")
 
 	match tier:
 		EnemyTier.WEAK:
@@ -233,11 +234,11 @@ func generate_stats_for_tier(tier: EnemyTier) -> EntityStats:
 	stats.initialize()
 	return goblin_stats
 
-func apply_tier_visuals(enemy: Node, tier: EnemyTier):
+func apply_tier_visuals(enemy: Node, tier: EnemyTier) -> void:
 	if not enemy.has_node("Sprite2D"):
 		return
 
-	var sprite = enemy.get_node("Sprite2D")
+	var sprite := enemy.get_node("Sprite2D")
 
 	match tier:
 		EnemyTier.WEAK:

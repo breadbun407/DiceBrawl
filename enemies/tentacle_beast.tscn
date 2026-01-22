@@ -29,7 +29,7 @@ position = Vector2(-0.5, -18.5)
 shape = SubResource("RectangleShape2D_m0op0")
 
 [node name="DiceDisplay" parent="." instance=ExtResource("4_7p6de")]
-offset_left = -75.0
-offset_top = -243.0
-offset_right = 75.0
-offset_bottom = -93.0
+offset_left = -84.0
+offset_top = -247.0
+offset_right = 316.0
+offset_bottom = -32.0

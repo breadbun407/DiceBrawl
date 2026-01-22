@@ -14,11 +14,11 @@ func _ready() -> void:
 	triumph_total_count_label.text = "Triumphs total: " + str(RunManager.triumphs_total)
 	triumph_count_label.text = "Triumphs remaining: " + str(RunManager.triumphs_total)
 
-func on_souls_changed(new_total):
+func on_souls_changed(new_total: int) -> void:
 	souls_label.text = "Souls: " + str(new_total)
 
-func on_triumph_changed(new_total):
+func on_triumph_changed(new_total: int) -> void:
 	triumph_total_count_label.text = "Triumphs total: " + str(new_total)
 
-func on_triumph_used(new_total):
+func on_triumph_used(new_total: int) -> void:
 	triumph_count_label.text = "Triumphs remaining: " + str(new_total)

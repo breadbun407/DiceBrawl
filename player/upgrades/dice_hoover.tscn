@@ -1,18 +1,28 @@
-[gd_scene load_steps=5 format=3 uid="uid://bo2lkuosxmbbu"]
+[gd_scene load_steps=8 format=3 uid="uid://bo2lkuosxmbbu"]
 
 [ext_resource type="Script" uid="uid://crtv1bmeu40ku" path="res://player/upgrades/dice_hoover.gd" id="1_38rnn"]
+[ext_resource type="Texture2D" uid="uid://vclnykta7bsu" path="res://assets/crosshair/circle_03_a.png" id="2_lifhx"]
+[ext_resource type="Texture2D" uid="uid://b5aiql4pf8tap" path="res://assets/crosshair/star_09_a.png" id="2_m66gv"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_m66gv"]
-radius = 40.0
+radius = 29.2
 
-[sub_resource type="Gradient" id="Gradient_lifhx"]
-colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 0)
+[sub_resource type="Curve" id="Curve_m66gv"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_1brw3"]
-gradient = SubResource("Gradient_lifhx")
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(0, 0.5)
+[sub_resource type="CurveTexture" id="CurveTexture_lifhx"]
+curve = SubResource("Curve_m66gv")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_38rnn"]
+particle_flag_disable_z = true
+spread = 180.0
+initial_velocity_min = 50.0
+initial_velocity_max = 250.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.01
+scale_max = 0.049999997
+alpha_curve = SubResource("CurveTexture_lifhx")
 
 [node name="DiceHoover" type="Area2D"]
 script = ExtResource("1_38rnn")
@@ -22,6 +32,19 @@ shape = SubResource("CircleShape2D_m66gv")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(-41.000004, -41.000008)
-scale = Vector2(1.25, 1.25)
-texture = SubResource("GradientTexture2D_1brw3")
+scale = Vector2(0.15820313, 0.16015625)
+texture = ExtResource("2_lifhx")
 centered = false
+
+[node name="Particles" type="GPUParticles2D" parent="."]
+emitting = false
+amount = 30
+texture = ExtResource("2_m66gv")
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_38rnn")
+
+[node name="RecheckTimer" type="Timer" parent="."]
+wait_time = 0.5
+autostart = true

@@ -6,13 +6,13 @@ var player_nodes: Array = []
 var enemy_nodes: Array = []  # Track all enemies
 var selected_target: Node = null  # Player's selected target
 
-func _ready():
+func _ready() -> void:
 	pass
 
-func gather_players():
+func gather_players() -> void:
 	player_nodes = get_tree().get_nodes_in_group("player")
 
-func gather_enemies():
+func gather_enemies() -> void:
 	enemy_nodes = get_tree().get_nodes_in_group("enemies")
 
 	# Connect click signals for enemy selection
@@ -23,7 +23,7 @@ func gather_enemies():
 	selected_target = get_first_alive_enemy()
 	highlight_selected_target()
 
-func _on_enemy_clicked(enemy: Node):
+func _on_enemy_clicked(enemy: Node) -> void:
 	# Player selects a target by clicking
 	selected_target = enemy
 	#print("Target selected: ", enemy.name)
@@ -31,12 +31,12 @@ func _on_enemy_clicked(enemy: Node):
 	# Optional: Visual feedback
 	highlight_selected_target()
 
-func highlight_selected_target():
+func highlight_selected_target() -> void:
 	if is_instance_valid(selected_target):
 		if !selected_target.stats.is_alive():
 			return
 	# Remove highlight from all enemies
-	for enemy in enemy_nodes:
+	for enemy: Enemy in enemy_nodes:
 		if enemy.has_method("set_highlighted"):
 			enemy.set_highlighted(false)
 
@@ -44,7 +44,7 @@ func highlight_selected_target():
 	if selected_target and selected_target.has_method("set_highlighted"):
 		selected_target.set_highlighted(true)
 
-func start_combat(new_enemy_stats: EntityStats, enemy: Node):
+func start_combat(new_enemy_stats: EntityStats, enemy: Node) -> void:
 	gather_players()
 	gather_enemies()
 	enemy.stats = new_enemy_stats.duplicate()
@@ -56,7 +56,7 @@ func start_combat(new_enemy_stats: EntityStats, enemy: Node):
 	combat_active = true
 	print("Combat Started vs ", enemy.name, "!")
 
-func execute_attack_turn(roll_data, player):
+func execute_attack_turn(roll_data: Dictionary, player: Player) -> void:
 	if not selected_target or not is_instance_valid(selected_target):
 		selected_target = get_first_alive_enemy()
 		if not selected_target:
@@ -69,8 +69,8 @@ func execute_attack_turn(roll_data, player):
 		if not selected_target:
 			return
 
-	var result = calculate_damage(roll_data, player.stats, selected_target.stats)
-	var player_dice_display = player.dice_display if player.has_node("DiceDisplay") else null
+	var result: Dictionary = calculate_damage(roll_data, player.stats, selected_target.stats)
+	var player_dice_display: DiceDisplay = player.dice_display if player.has_node("DiceDisplay") else null
 
 	# Just spawn the dice - damage happens automatically when they hit
 	await player_dice_display.show_damage_roll_with_results(
@@ -82,16 +82,16 @@ func execute_attack_turn(roll_data, player):
 		selected_target
 	)
 
-func execute_enemy_turn(roll_data, attacking_enemy: Node):
-	var potential_targets = get_tree().get_nodes_in_group("player")
+func execute_enemy_turn(roll_data: Dictionary, attacking_enemy: Node) -> void:
+	var potential_targets: Array = get_tree().get_nodes_in_group("player")
 
 	# Filter out dead targets - PROPERLY
-	var alive_targets = []
-	for target in potential_targets:
+	var alive_targets: Array = []
+	for target: Player in potential_targets:
 		if not is_instance_valid(target):
 			continue
 
-		var is_target_alive = false
+		var is_target_alive: bool = false
 
 		if target.stats:
 			is_target_alive = target.stats.is_alive()
@@ -106,10 +106,10 @@ func execute_enemy_turn(roll_data, attacking_enemy: Node):
 		return
 
 	# Randomly select an alive player
-	var target = alive_targets.pick_random()
+	var target: Player = alive_targets.pick_random()
 
-	var result = calculate_damage(roll_data, attacking_enemy.stats, target.stats)
-	var enemy_dice_display = attacking_enemy.dice_display if attacking_enemy.has_node("DiceDisplay") else null
+	var result: Dictionary = calculate_damage(roll_data, attacking_enemy.stats, target.stats)
+	var enemy_dice_display: DiceDisplay = attacking_enemy.dice_display if attacking_enemy.has_node("DiceDisplay") else null
 
 	# Just spawn the dice - damage happens automatically when they hit
 	if enemy_dice_display:
@@ -123,19 +123,20 @@ func execute_enemy_turn(roll_data, attacking_enemy: Node):
 		)
 
 func get_first_alive_player() -> Node:
-	for player in player_nodes:
+	for player: Player in player_nodes:
 		if is_instance_valid(player) and player.stats and player.stats.is_alive():
 			return player
 	return null
 
 func get_first_alive_enemy() -> Node:
-	for enemy in enemy_nodes:
-		if enemy.stats and enemy.stats.is_alive():
-			return enemy
+	for enemy: Enemy in enemy_nodes:
+		if is_instance_valid(enemy):
+			if enemy.stats and enemy.stats.is_alive():
+				return enemy
 	return null
 
 func calculate_damage(roll_data: Dictionary, attacker_stats: EntityStats, defender_stats: EntityStats) -> Dictionary:
-	var result = {
+	var result : Dictionary = {
 		"hit": true,
 		"damage": 0,
 		"damage_rolls": [],
@@ -147,11 +148,11 @@ func calculate_damage(roll_data: Dictionary, attacker_stats: EntityStats, defend
 	}
 
 	# Calculate bonus dice from d20 roll
-	var bonus_dice = attacker_stats.get_bonus_dice_from_d20(roll_data.natural)
+	var bonus_dice: int = attacker_stats.get_bonus_dice_from_d20(roll_data.natural)
 	result.bonus_dice = bonus_dice
 
 	# Determine total dice to roll
-	var total_dice = attacker_stats.damage_dice_count + bonus_dice
+	var total_dice: int = attacker_stats.damage_dice_count + bonus_dice
 	total_dice = max(1, total_dice)  # Always at least 1 die
 
 	# Special messages
@@ -168,7 +169,7 @@ func calculate_damage(roll_data: Dictionary, attacker_stats: EntityStats, defend
 		result.description = "Standard Attack"
 
 	# Roll damage
-	var damage_data = roll_damage_dice_count(attacker_stats, total_dice)
+	var damage_data: Dictionary = roll_damage_dice_count(attacker_stats, total_dice)
 	result.damage = damage_data.total
 	result.damage_rolls = damage_data.rolls
 
@@ -176,14 +177,14 @@ func calculate_damage(roll_data: Dictionary, attacker_stats: EntityStats, defend
 
 # New helper function
 func roll_damage_dice_count(stats: EntityStats, num_dice: int) -> Dictionary:
-	var damage_rolls = []
+	var damage_rolls: Array = []
 
 	for i in range(num_dice):
-		var roll = randi_range(1, stats.damage_dice_size)
+		var roll: int = randi_range(1, stats.damage_dice_size)
 		damage_rolls.append(roll)
 
-	var total_damage = 0
-	for roll in damage_rolls:
+	var total_damage: int = 0
+	for roll: int in damage_rolls:
 		total_damage += roll
 
 	total_damage += stats.damage_modifier
@@ -196,15 +197,15 @@ func roll_damage_dice_count(stats: EntityStats, num_dice: int) -> Dictionary:
 	}
 
 func roll_damage_dice(stats: EntityStats, is_crit: bool) -> Dictionary:
-	var damage_rolls = []
-	var num_dice = stats.damage_dice_count * (2 if is_crit else 1)
+	var damage_rolls: Array = []
+	var num_dice: int = stats.damage_dice_count * (2 if is_crit else 1)
 
 	for i in range(num_dice):
-		var roll = randi_range(1, stats.damage_dice_size)
+		var roll: int = randi_range(1, stats.damage_dice_size)
 		damage_rolls.append(roll)
 
-	var total_damage = 0
-	for roll in damage_rolls:
+	var total_damage: int = 0
+	for roll: int in damage_rolls:
 		total_damage += roll
 
 	total_damage += stats.damage_modifier
@@ -216,9 +217,14 @@ func roll_damage_dice(stats: EntityStats, is_crit: bool) -> Dictionary:
 		"total": total_damage
 	}
 
-func resolve_victory():
+func clear_damage_dice() -> void:
+	var damage_dice: Array = get_tree().get_nodes_in_group("damage_dice")
+	for die: DamageDie in damage_dice:
+		die.queue_free()
+
+func resolve_victory() -> void:
 	combat_active = false
-	var soul_reward = 100
+	var soul_reward: int = 100
 	GameManager.gain_souls(soul_reward)
 	RunManager.souls_earned += soul_reward
 	RunManager.gain_triumph(1)
@@ -226,11 +232,14 @@ func resolve_victory():
 	print("Victory! Gained ", soul_reward, " Souls.")
 
 	enemy_nodes = get_tree().get_nodes_in_group("enemies")
-	for enemy in enemy_nodes:
+	for enemy: Enemy in enemy_nodes:
 		enemy.queue_free()
 
 	for player: Player in player_nodes:
 		player.dice_display.on_player_death(player)
 		RunManager.apply_random_upgrade(player)
+		player.dice_display.set_to_disabled()
+
+	clear_damage_dice()
 
 	RunManager.continue_run()

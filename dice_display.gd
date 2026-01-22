@@ -25,16 +25,17 @@ var active_damage_dice: Array[Node] = []
 @export var dice_gravity: float = 500.0
 @export var dice_friction: float = 0.95
 
-var roll_damage_dice = []
+var roll_damage_dice: Array = []
 
-var settled_damage_dice = []
+var settled_damage_dice: Array = []
 
 @export_group("Animation")
 @export var shake_intensity: float = 10.0
-@export var cooldown: float = 2.0
+@export var cooldown: float = 5.0
 
 # --- Node References ---
-@onready var sprite: Sprite2D = $DieSprite
+@onready var die_texture_rect: TextureRect = %DieTextureRect
+
 @onready var mod_label: Label = %ModifierLabel
 @onready var result_label: Label = %ResultLabel
 @onready var attack_label: Label = %AttackLabel
@@ -42,7 +43,6 @@ var settled_damage_dice = []
 @onready var particles: CPUParticles2D = $CritParticles
 @onready var sfx: AudioStreamPlayer2D = $SfxPlayer
 @onready var cooldown_timer: Timer = $CooldownTimer
-@onready var unit_container: VBoxContainer = %GoblinContainer
 @onready var roll_label: Label = %RollLabel
 
 var current_roll: int = 0
@@ -61,7 +61,17 @@ var _current_tween: Tween
 var is_rolling: bool = false
 var current_dice_type: int = 20
 
-func _ready():
+@onready var die_buttons: Dictionary = {
+	"d4": {"button": %D4TextureButton, "rect": %D4ColorRect},
+	"d6": {"button": %D6TextureButton, "rect": %D6ColorRect},
+	"d8": {"button": %D8TextureButton, "rect": %D8ColorRect},
+	"d10": {"button": %D10TextureButton, "rect": %D10ColorRect},
+	"d12": {"button": %D12TextureButton, "rect": %D12ColorRect},
+}
+
+var current_damage_die_type: String = "d6"
+
+func _ready() -> void:
 	if not combat_engine:
 		combat_engine = get_tree().get_first_node_in_group("combat_engine")
 	result_label.text = ""
@@ -69,6 +79,8 @@ func _ready():
 	roll_label.text = ""
 
 	initialize_unit_scene()
+
+	die_texture_rect.gui_input.connect(on_d20_clicked)
 
 	await get_tree().process_frame
 
@@ -91,14 +103,29 @@ func _ready():
 
 	set_random_face_for_type(20)
 
-func on_player_death(player):
+	#for die_type in die_buttons:
+		#die_buttons[die_type].button.pressed.connect(
+			#select_damage_die.bind(die_type)
+		#)
+	#select_damage_die("d6")
+
+#func select_damage_die(die_type: String):
+	## Hide all selection indicators
+	#for die in die_buttons.values():
+		#die.rect.visible = false
+#
+	## Show selected
+	#die_buttons[die_type].rect.visible = true
+	#current_damage_die_type = die_type
+
+func on_player_death(player: Player) -> void:
 	if not active_units.is_empty():
-		for unit in active_units:
+		for unit: Node in active_units:
 			if is_instance_valid(unit):
 				unit.run_away()
 
 	if not active_damage_dice.is_empty():
-		for die in active_damage_dice.duplicate():  # Use duplicate to avoid modifying during iteration
+		for die: DamageDie in active_damage_dice.duplicate():  # Use duplicate to avoid modifying during iteration
 			if is_instance_valid(die):
 				if die.has_method("safe_free"):
 					die.safe_free()
@@ -107,7 +134,7 @@ func on_player_death(player):
 		active_damage_dice.clear()
 
 	# Also clear collected dice
-	for die in collected_dice.duplicate():
+	for die: DamageDie in collected_dice.duplicate():
 		if is_instance_valid(die):
 			if die.has_method("safe_free"):
 				die.safe_free()
@@ -115,14 +142,14 @@ func on_player_death(player):
 				die.queue_free()
 	collected_dice.clear()
 
-func on_enemy_death(enemy):
+func on_enemy_death(enemy: Enemy) -> void:
 	if not active_units.is_empty():
-		for unit in active_units:
+		for unit: Node in active_units:
 			unit.run_away()
 
 	# FIX: Same fix here
 	if not active_damage_dice.is_empty():
-		for die in active_damage_dice.duplicate():
+		for die: Node in active_damage_dice.duplicate():
 			if is_instance_valid(die):
 				if die.has_method("safe_free"):
 					die.safe_free()
@@ -131,7 +158,7 @@ func on_enemy_death(enemy):
 		active_damage_dice.clear()
 
 	# Also clear collected dice
-	for die in collected_dice.duplicate():
+	for die: Node in collected_dice.duplicate():
 		if is_instance_valid(die):
 			if die.has_method("safe_free"):
 				die.safe_free()
@@ -139,7 +166,7 @@ func on_enemy_death(enemy):
 				die.queue_free()
 	collected_dice.clear()
 
-func initialize_unit_scene():
+func initialize_unit_scene() -> void:
 	if player_node:
 		unit_tier = player_node.stats.current_unit_tier
 		unit_scene = player_node.stats.unit_types[unit_tier]
@@ -148,7 +175,7 @@ func initialize_unit_scene():
 		unit_scene = enemy_node.stats.unit_types[unit_tier]
 
 func get_next_unit_scene() -> PackedScene:
-	var scene
+	var scene: Resource
 	if current_roll:
 		if current_roll == 20:
 			if player_node:
@@ -179,84 +206,94 @@ func _process(delta: float) -> void:
 		attack_timer += delta
 		if attack_timer >= 1:
 			attack_timer = 0.0
-			var dice_data = DiceManager.roll_d20(enemy_node.stats.roll_modifier)
+			var dice_data: Dictionary = DiceManager.roll_d20(enemy_node.stats.roll_modifier)
 			play_roll(dice_data, 20)
 
-func _gui_input(event: InputEvent) -> void:
+func on_d20_clicked(event: InputEvent) -> void:
 	if player_node:
-
 		if not player_node.stats.is_alive(): return
 		if event.is_action_pressed("left_click") and !is_rolling and player_node:
-			var dice_data = DiceManager.roll_d20(player_node.stats.roll_modifier)
+			var dice_data: Dictionary = DiceManager.roll_d20(player_node.stats.roll_modifier)
 			play_roll(dice_data, 20)
 
-func update_dice_type_display():
+func update_dice_type_display() -> void:
 	if player_node:
-		var damage_notation = player_node.stats.get_damage_notation()
+		var damage_notation: String = player_node.stats.get_damage_notation()
 		dice_type_label.text = damage_notation
 	elif enemy_node:
-		var damage_notation = enemy_node.stats.get_damage_notation()
+		var damage_notation: String = enemy_node.stats.get_damage_notation()
 		dice_type_label.text = damage_notation
 
-func play_roll(result_data: Dictionary, dice_type: int, is_boss_roll: bool = false):
+func play_roll(result_data: Dictionary, dice_type: int, is_boss_roll: bool = false) -> void:
 	is_rolling = true
 	current_dice_type = dice_type
 
 	if _current_tween: _current_tween.kill()
-	sprite.rotation = 0
-	sprite.scale = Vector2(0.1, 0.1)
-	sprite.position = Vector2.ZERO
 
-	var duration = 1.5 if is_boss_roll else 0.4
-	var shake_count = 15 if is_boss_roll else 5
+	# Set pivot to center for proper rotation
+	die_texture_rect.pivot_offset = die_texture_rect.size / 2.0
+
+	# Store original position for reset
+	var original_position: Vector2 = die_texture_rect.position
+
+	# Reset properties
+	die_texture_rect.rotation = 0
+	#die_texture_rect.scale = Vector2(0.1, 0.1)
+	die_texture_rect.position = original_position
+
+	var duration: float = 1.5 if is_boss_roll else 0.4
+	var shake_count: int = 15 if is_boss_roll else 5
 
 	_current_tween = create_tween()
 
 	for i in range(shake_count):
-		var offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake_intensity
-		_current_tween.tween_property(sprite, "position", offset, duration / shake_count)
+		var offset: Vector2 = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake_intensity
+		_current_tween.tween_property(die_texture_rect, "position", original_position + offset, duration / shake_count)
 
-		var rot = randf_range(-0.2, 0.2)
-		_current_tween.parallel().tween_property(sprite, "rotation", rot, duration / shake_count)
+		var rot: float = randf_range(-0.2, 0.2)
+		_current_tween.parallel().tween_property(die_texture_rect, "rotation", rot, duration / shake_count)
 
-		_current_tween.parallel().tween_callback(func(): set_random_face_for_type(dice_type))
+		_current_tween.parallel().tween_callback(func() -> void: set_random_face_for_type(dice_type))
 
-	_current_tween.tween_callback(func(): set_face(result_data.natural, dice_type))
-	_current_tween.tween_property(sprite, "position", Vector2.ZERO, 0.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BOUNCE)
-	_current_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.1)
+	_current_tween.tween_callback(func() -> void: set_face(result_data.natural, dice_type))
+	_current_tween.tween_property(die_texture_rect, "position", original_position, 0.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BOUNCE)
+	_current_tween.parallel().tween_property(die_texture_rect, "rotation", 0.0, 0.1)
+	#_current_tween.parallel().tween_property(die_texture_rect, "scale", Vector2.ONE, 0.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BOUNCE)
 
-	_current_tween.tween_callback(func(): _display_result_effects(result_data, dice_type))
+	_current_tween.tween_callback(func() -> void: _display_result_effects(result_data, dice_type))
 
-func set_random_face_for_type(dice_type: int):
-	var textures = get_textures_for_dice_type(dice_type)
+	cooldown_timer.start(cooldown)
+
+func set_random_face_for_type(dice_type: int) -> void:
+	var textures: Array = get_textures_for_dice_type(dice_type)
 	if textures.size() > 0:
-		sprite.texture = textures.pick_random()
+		die_texture_rect.texture = textures.pick_random()
 
-func set_face(value: int, dice_type: int):
-	var textures = get_textures_for_dice_type(dice_type)
+func set_face(value: int, dice_type: int) -> void:
+	var textures: Array = get_textures_for_dice_type(dice_type)
 	if textures.size() >= value:
-		sprite.texture = textures[value - 1]
+		die_texture_rect.texture = textures[value - 1]
 
 func get_textures_for_dice_type(dice_type: int) -> Array[Texture2D]:
-	var dice_type_string = "d" + str(dice_type)
+	var dice_type_string: String = "d" + str(dice_type)
 	return GameManager.get_loaded_textures(dice_type_string, assigned_colour)
 
-func _display_result_effects(data: Dictionary, dice_type: int):
+func _display_result_effects(data: Dictionary, dice_type: int) -> void:
 	result_label.text = ""
 	current_roll = data.natural
 
-	var is_max_roll = data.natural == dice_type
+	var is_max_roll: int = data.natural == dice_type
 	if data.is_crit or (dice_type == 20 and is_max_roll):
 		particles.emitting = true
-		sprite.modulate = Color(2.0, 1.8, 0.5)
+		die_texture_rect.modulate = Color(2.0, 1.8, 0.5)
 		result_label.text = "Natural 20! "
 
 	elif data.is_fail or data.natural == 1:
-		sprite.modulate = Color(0.339, 0.332, 0.585, 1.0)
+		die_texture_rect.modulate = Color(0.339, 0.332, 0.585, 1.0)
 		result_label.text = "Natural 1! "
 
 	else:
-		sprite.modulate = Color.WHITE
+		die_texture_rect.modulate = Color.WHITE
 
 	await get_tree().create_timer(0.3).timeout
 	animation_finished.emit()
@@ -272,26 +309,27 @@ func _display_result_effects(data: Dictionary, dice_type: int):
 	particles.emitting = false
 	set_to_disabled()
 
-func set_to_disabled():
-	sprite.modulate = Color(0.5, 0.5, 0.5)
+func set_to_disabled() -> void:
+	is_rolling = true
+	die_texture_rect.modulate = Color(0.5, 0.5, 0.5)
 	await cooldown_timer.timeout
-	sprite.modulate = Color.WHITE
+	die_texture_rect.modulate = Color.WHITE
 	is_rolling = false
 
-func on_damage_die_settled(die):
+func on_damage_die_settled(die: DamageDie) -> void:
 	if die.finished_attack == false:
 		settled_damage_dice.append(die)
 		update_result_label()
 
-func update_result_label():
+func update_result_label() -> void:
 	var all_results: Array[int] = []
 	var remaining_results: Array[int] = []
 
-	for die in settled_damage_dice:
+	for die: DamageDie in settled_damage_dice:
 		if is_instance_valid(die):
 			all_results.append(die.result)
 
-	for die in settled_damage_dice:
+	for die: DamageDie in settled_damage_dice:
 		if is_instance_valid(die):
 			remaining_results.append(die.result)
 
@@ -308,19 +346,19 @@ func update_result_label():
 		+ "Total remaining: %d" % total_remaining
 	)
 
-func show_damage_roll_with_results(stats: EntityStats, is_crit: bool, rolls: Array, total_damage: int, description: String, initial_target: Node):
-	var this_roll_id = get_next_roll_id()
+func show_damage_roll_with_results(stats: EntityStats, is_crit: bool, rolls: Array, total_damage: int, description: String, initial_target: Node) -> void:
+	var this_roll_id: int = get_next_roll_id()
 
 	collected_dice.clear()
 
 	roll_label.text = description
 
-	var num_dice = rolls.size()
-	var dice_type = stats.damage_dice_size
+	var num_dice: int = rolls.size()
+	var dice_type: int = stats.damage_dice_size
 
 	# Spawn damage dice
 	for i in range(num_dice):
-		var die = damage_dice_scene.instantiate()
+		var die: DamageDie = damage_dice_scene.instantiate()
 		die.roll_id = this_roll_id
 		die.assigned_target = initial_target
 		active_damage_dice.append(die)
@@ -337,15 +375,15 @@ func show_damage_roll_with_results(stats: EntityStats, is_crit: bool, rolls: Arr
 			die.global_position = enemy_node.global_position
 
 		if die.has_method("setup_with_result"):
-			var textures = get_textures_for_dice_type(dice_type)
-			var is_enemy_die = enemy_node != null
+			var textures: Array = get_textures_for_dice_type(dice_type)
+			var is_enemy_die: bool = enemy_node != null
 			die.setup_with_result(dice_type, textures, rolls[i], is_enemy_die)
 
-		var boundary = get_dice_boundary(dice_boundary)
+		var boundary: Rect2 = get_dice_boundary(dice_boundary)
 
 		if die.has_method("throw"):
-			var dir = Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()
-			var force = randf_range(dice_throw_force * 0.7, dice_throw_force * 1.3)
+			var dir: Vector2 = Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()
+			var force: float = randf_range(dice_throw_force * 0.7, dice_throw_force * 1.3)
 			die.throw(dir * force, boundary)
 
 		if player_node and die.has_signal("clicked"):
@@ -368,17 +406,17 @@ func show_damage_roll_with_results(stats: EntityStats, is_crit: bool, rolls: Arr
 		await get_tree().create_timer(0.05).timeout
 
 	clear_collected_dice(this_roll_id)
-	cooldown_timer.start(cooldown)
+	#cooldown_timer.start(cooldown)
 
-func cancel_roll(roll_id: int):
+func cancel_roll(roll_id: int) -> void:
 	# Stop all units for this roll
-	for unit in active_units.duplicate():
+	for unit: Node in active_units.duplicate():
 		if is_instance_valid(unit):
 			active_units.erase(unit)
 			unit.queue_free()
 
 	# Clear all dice for this roll
-	for die in collected_dice.duplicate():
+	for die: DamageDie in collected_dice.duplicate():
 		if is_instance_valid(die) and die.roll_id == roll_id:
 			collected_dice.erase(die)
 			if die.has_method("safe_free"):
@@ -386,7 +424,7 @@ func cancel_roll(roll_id: int):
 			else:
 				die.queue_free()
 
-	for die in active_damage_dice.duplicate():
+	for die: DamageDie in active_damage_dice.duplicate():
 		if is_instance_valid(die) and die.roll_id == roll_id:
 			active_damage_dice.erase(die)
 			if die.has_method("safe_free"):
@@ -394,12 +432,12 @@ func cancel_roll(roll_id: int):
 			else:
 				die.queue_free()
 
-func _on_damage_die_clicked(die: Node2D, initial_target: Node2D):
+func _on_damage_die_clicked(die: Node2D, initial_target: Node2D) -> void:
 	if not is_instance_valid(die):
 		return
 
 	# Use current selected target
-	var current_target = combat_engine.selected_target
+	var current_target: Node = combat_engine.selected_target
 
 	# Validate target is alive
 	if not is_instance_valid(current_target) or not current_target.stats.is_alive():
@@ -421,7 +459,7 @@ func _on_damage_die_clicked(die: Node2D, initial_target: Node2D):
 	if unit_scene == null:
 		initialize_unit_scene()
 
-	var unit = get_next_unit_scene().instantiate()
+	var unit: Node = get_next_unit_scene().instantiate()
 	get_tree().current_scene.add_child(unit, true)
 	unit.dice_display = self
 	active_units.append(unit)
@@ -429,7 +467,7 @@ func _on_damage_die_clicked(die: Node2D, initial_target: Node2D):
 	# Connect to dice_hit_target signal for instant damage
 	unit.dice_hit_target.connect(_on_dice_hit_target)
 
-	unit.throw_complete.connect(func():
+	unit.throw_complete.connect(func() -> void:
 		active_units.erase(unit)
 	)
 
@@ -438,17 +476,17 @@ func _on_damage_die_clicked(die: Node2D, initial_target: Node2D):
 
 	#var rand_direction = Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()
 	#var spawn_distance = randf_range(80, 150)
-	var structure_sprite
+	var structure_sprite: Sprite2D
 	if player_node:
 		structure_sprite = player_node.sprite
 	elif enemy_node:
 		structure_sprite = enemy_node.sprite
-	var spawn_pos = structure_sprite.global_position
+	var spawn_pos: Vector2 = structure_sprite.global_position
 	unit.spawn_at(spawn_pos)
 	unit.target = current_target
 	unit.go_to_dice(die)
 
-	var boundary = get_dice_boundary(all_board_boundary)
+	var boundary: Rect2 = get_dice_boundary(all_board_boundary)
 	die.boundary = boundary
 
 	settled_damage_dice.erase(die)
@@ -456,14 +494,14 @@ func _on_damage_die_clicked(die: Node2D, initial_target: Node2D):
 
 	await unit.throw_complete
 
-func _on_dice_hit_target(die: Node2D, target: Node2D):
+func _on_dice_hit_target(die: Node2D, target: Node2D) -> void:
 	if not is_instance_valid(die) or not is_instance_valid(target):
 		return
 
 	if not target.stats.is_alive():
 		return
 
-	var damage = die.get_result()
+	var damage: int = die.get_result()
 
 	if player_node:
 		damage += player_node.stats.damage_modifier
@@ -503,8 +541,8 @@ func _on_dice_hit_target(die: Node2D, target: Node2D):
 					print("GAME OVER - All players defeated!")
 					RunManager.end_run()
 
-func auto_collect_dice(target: Node2D, stats: EntityStats):
-	for die in active_damage_dice.duplicate():
+func auto_collect_dice(target: Node2D, stats: EntityStats) -> void:
+	for die: DamageDie in active_damage_dice.duplicate():
 		if not is_instance_valid(target) or not target.stats.is_alive():
 
 			# Find appropriate new target based on who's attacking
@@ -516,7 +554,7 @@ func auto_collect_dice(target: Node2D, stats: EntityStats):
 				target = get_first_alive_player()
 
 			if not target:
-				for remaining_die in active_damage_dice.duplicate():
+				for remaining_die: DamageDie in active_damage_dice.duplicate():
 					if is_instance_valid(remaining_die):
 						active_damage_dice.erase(remaining_die)
 						update_result_label()
@@ -535,7 +573,7 @@ func auto_collect_dice(target: Node2D, stats: EntityStats):
 		if unit_scene == null:
 			initialize_unit_scene()
 
-		var unit = get_next_unit_scene().instantiate()
+		var unit: Node = get_next_unit_scene().instantiate()
 		get_tree().current_scene.add_child(unit, true)
 		unit.dice_display = self
 		active_units.append(unit)
@@ -543,21 +581,21 @@ func auto_collect_dice(target: Node2D, stats: EntityStats):
 		# Connect damage signal
 		unit.dice_hit_target.connect(_on_dice_hit_target)
 
-		unit.throw_complete.connect(func():
+		unit.throw_complete.connect(func() -> void:
 			active_units.erase(unit)
 		)
 
 		if not is_instance_valid(die):
 			continue
 
-		var rand_direction = Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()
-		var spawn_distance = randf_range(80, 150)
-		var spawn_pos = die.global_position + (rand_direction * spawn_distance)
+		var rand_direction: Vector2 = Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()
+		var spawn_distance: int = randf_range(80, 150)
+		var spawn_pos: Vector2 = die.global_position + (rand_direction * spawn_distance)
 		unit.spawn_at(spawn_pos)
 		unit.target = target
 		unit.go_to_dice(die)
 
-		var boundary = get_dice_boundary(all_board_boundary)
+		var boundary: Rect2 = get_dice_boundary(all_board_boundary)
 		die.boundary = boundary
 		await unit.throw_complete
 		await get_tree().create_timer(0.2).timeout
@@ -567,20 +605,20 @@ func get_first_alive_player() -> Node:
 	if not combat_engine:
 		return null
 
-	for player in combat_engine.player_nodes:
+	for player: Player in combat_engine.player_nodes:
 		if is_instance_valid(player) and player.stats and player.stats.is_alive():
 			return player
 	return null
 
-func wait_for_all_dice_collected():
-	var expected_count = active_damage_dice.size()
+func wait_for_all_dice_collected() -> void:
+	var expected_count: int = active_damage_dice.size()
 
 	while collected_dice.size() < expected_count:
 		for i in range(active_damage_dice.size() - 1, -1, -1):
 			if not is_instance_valid(active_damage_dice[i]):
 				active_damage_dice.remove_at(i)
 
-		var all_collected = true
+		var all_collected: bool = true
 		for die in active_damage_dice:
 			if is_instance_valid(die) and not collected_dice.has(die):
 				all_collected = false
@@ -593,8 +631,8 @@ func wait_for_all_dice_collected():
 
 	active_damage_dice.clear()
 
-func clear_collected_dice(roll_id: int):
-	for die in collected_dice.duplicate():
+func clear_collected_dice(roll_id: int) -> void:
+	for die: DamageDie in collected_dice.duplicate():
 		if is_instance_valid(die) and die.roll_id == roll_id:
 			collected_dice.erase(die)
 			die.queue_free()
@@ -612,9 +650,9 @@ func get_next_roll_id() -> int:
 
 func get_dice_boundary(node: Node2D) -> Rect2:
 	if node.has_node("ColorRect"):
-		var color_rect = node.get_node("ColorRect") as ColorRect
-		var global_pos = color_rect.global_position
-		var actual_size = color_rect.size * color_rect.scale
+		var color_rect: ColorRect = node.get_node("ColorRect")
+		var global_pos: Vector2 = color_rect.global_position
+		var actual_size: Vector2 = color_rect.size * color_rect.scale
 		return Rect2(global_pos, actual_size)
 
 	return Rect2(node.global_position, Vector2(100, 100))

@@ -19,8 +19,8 @@ func roll_d12(modifier: int = 0) -> Dictionary:
 	return roll_dice(12, modifier)
 
 func roll_dice(sides: int, modifier: int = 0) -> Dictionary:
-	var natural = randi_range(1, sides)
-	var total = natural + modifier
+	var natural: int = randi_range(1, sides)
+	var total: int = natural + modifier
 
 	return {
 		"natural": natural,
@@ -33,11 +33,11 @@ func roll_dice(sides: int, modifier: int = 0) -> Dictionary:
 
 # Roll multiple dice (e.g., 2d6, 3d8)
 func roll_multiple_dice(count: int, sides: int, modifier: int = 0) -> Dictionary:
-	var rolls = []
-	var total = 0
+	var rolls: Array = []
+	var total: int = 0
 
 	for i in range(count):
-		var roll = randi_range(1, sides)
+		var roll: int = randi_range(1, sides)
 		rolls.append(roll)
 		total += roll
 

@@ -18,7 +18,7 @@ class_name EntityStats
 # Runtime tracking
 var current_hp: int
 
-func initialize():
+func initialize() -> void:
 	current_hp = max_hp
 
 func is_alive() -> bool:

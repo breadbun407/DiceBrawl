@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3 uid="uid://75c53xob8l61"]
+
+[ext_resource type="Script" uid="uid://c8trl5gaps4c6" path="res://UI/race_select.gd" id="1_kxqdc"]
+[ext_resource type="Texture2D" uid="uid://da06bpsocub4a" path="res://assets/units/humans/structure/Tower_Red.png" id="1_nyl67"]
+
+[node name="RaceSelect" type="VBoxContainer"]
+script = ExtResource("1_kxqdc")
+
+[node name="RaceLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Human"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RaceTextureRect" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+texture = ExtResource("1_nyl67")
