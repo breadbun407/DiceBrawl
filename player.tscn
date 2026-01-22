@@ -9,6 +9,7 @@
 [node name="Player" type="Node2D"]
 script = ExtResource("1_4flbx")
 stats = ExtResource("2_onrkg")
+player_name = null
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(0, 17)

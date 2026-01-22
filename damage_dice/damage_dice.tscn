@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://c7kl8x810h7bc"]
 
-[ext_resource type="Texture2D" uid="uid://bv7aqs1b7ls7b" path="res://dice/d6/red/D6_red_1.png" id="1_2yrjv"]
 [ext_resource type="Script" uid="uid://bjln048t4002p" path="res://damage_dice/damage_dice.gd" id="1_f2uiv"]
+[ext_resource type="Texture2D" uid="uid://danrpchaqm3hp" path="res://dice/3d/d10/d10_blue_and_white/0001.png" id="2_4f226"]
 [ext_resource type="Texture2D" uid="uid://ccwhj2lcn5nde" path="res://assets/crosshair/crosshair026.png" id="7_bt3iq"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_f2uiv"]
@@ -74,8 +74,8 @@ z_index = 1
 script = ExtResource("1_f2uiv")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(0.03, 0.03)
-texture = ExtResource("1_2yrjv")
+scale = Vector2(0.045, 0.045)
+texture = ExtResource("2_4f226")
 
 [node name="ClickArea" type="Area2D" parent="." groups=["click_area"]]
 

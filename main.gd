@@ -73,7 +73,7 @@ func set_new_background() -> void:
 func spawn_player() -> void:
 	var player_team := GameManager.player_team
 	if player_team.is_empty():
-		player_team = ["humans"]
+		player_team = ["humans", "humans2", "humans3", "humans4"]
 	var count: int = 0
 	for player_type: String in player_team:
 
@@ -204,7 +204,7 @@ func generate_stats_for_tier(tier: EnemyTier) -> EntityStats:
 		EnemyTier.WEAK:
 			goblin_stats.max_hp = randi_range(30, 60)
 			goblin_stats.damage_dice_count = 1
-			goblin_stats.damage_dice_size = [4, 6].pick_random()
+			goblin_stats.damage_dice_size = [4, 6, 8, 10, 12].pick_random()
 			goblin_stats.damage_modifier = randi_range(0, 2)
 			goblin_stats.roll_modifier = randi_range(0, 2)
 			goblin_stats.unit_types[1] = load("res://goblins/goblin_scout.tscn")

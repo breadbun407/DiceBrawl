@@ -87,7 +87,7 @@ func _ready() -> void:
 	if player_node:
 		mod_label.text = "Damage Modifier: + " + str(player_node.stats.damage_modifier)
 		assigned_colour = player_dice_colour if player_dice_colour != "" else GameManager.choose_a_dice_colour()
-		GameManager.dice_colours.erase(assigned_colour)
+		#GameManager.dice_colours.erase(assigned_colour)
 		update_dice_type_display()
 
 		player_node.died.connect(on_player_death)
@@ -319,7 +319,13 @@ func set_to_disabled() -> void:
 func on_damage_die_settled(die: DamageDie) -> void:
 	if die.finished_attack == false:
 		settled_damage_dice.append(die)
+		die.cleaned.connect(on_damage_die_cleaned)
 		update_result_label()
+
+func on_damage_die_cleaned(die: DamageDie) -> void:
+	settled_damage_dice.erase(die)
+	if collected_dice.has(die):
+		collected_dice.erase(die)
 
 func update_result_label() -> void:
 	var all_results: Array[int] = []
@@ -497,17 +503,14 @@ func _on_damage_die_clicked(die: Node2D, initial_target: Node2D) -> void:
 func _on_dice_hit_target(die: Node2D, target: Node2D) -> void:
 	if not is_instance_valid(die) or not is_instance_valid(target):
 		return
-
 	if not target.stats.is_alive():
 		return
 
 	var damage: int = die.get_result()
-
 	if player_node:
 		damage += player_node.stats.damage_modifier
 	elif enemy_node:
 		damage += enemy_node.stats.damage_modifier
-
 	damage = max(1, damage)
 
 	# Deal damage immediately
@@ -517,26 +520,25 @@ func _on_dice_hit_target(die: Node2D, target: Node2D) -> void:
 	attack_label.text = "-%d to %s" % [damage, target.name]
 	await get_tree().create_timer(2).timeout
 	attack_label.text = ""
-
 	settled_damage_dice.erase(die)
 	update_result_label()
 
-	# Check if target died - ONLY handle enemy death if this is a PLAYER attack
+	# Check if target died
 	if is_instance_valid(target):
-
 		if not target.stats.is_alive():
 			if player_node and target.is_in_group("enemies"):
 				# Player killed an enemy
-				combat_engine.enemy_nodes.erase(target)
 				combat_engine.selected_target = combat_engine.get_first_alive_enemy()
 				combat_engine.highlight_selected_target()
-				if combat_engine.enemy_nodes.is_empty():
+
+				# Check win condition - get FRESH list
+				if combat_engine.get_current_enemies().is_empty():
 					combat_engine.resolve_victory()
+
 			elif enemy_node and target.is_in_group("player"):
-				# Enemy killed a player - handle game over or player death
+				# Enemy killed a player
 				print("%s was defeated!" % target.name)
 				combat_engine.player_nodes.erase(target)
-
 				if combat_engine.player_nodes.is_empty():
 					print("GAME OVER - All players defeated!")
 					RunManager.end_run()
@@ -599,6 +601,8 @@ func auto_collect_dice(target: Node2D, stats: EntityStats) -> void:
 		die.boundary = boundary
 		await unit.throw_complete
 		await get_tree().create_timer(0.2).timeout
+		if not is_instance_valid(die) or not is_instance_valid(self):
+			return
 
 # Add helper function to get alive player
 func get_first_alive_player() -> Node:
@@ -632,6 +636,11 @@ func wait_for_all_dice_collected() -> void:
 	active_damage_dice.clear()
 
 func clear_collected_dice(roll_id: int) -> void:
+	if collected_dice.is_empty():
+		return
+	else:
+		if not is_instance_valid(collected_dice):
+			return
 	for die: DamageDie in collected_dice.duplicate():
 		if is_instance_valid(die) and die.roll_id == roll_id:
 			collected_dice.erase(die)

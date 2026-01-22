@@ -12,16 +12,29 @@ func _ready() -> void:
 func gather_players() -> void:
 	player_nodes = get_tree().get_nodes_in_group("player")
 
-func gather_enemies() -> void:
-	enemy_nodes = get_tree().get_nodes_in_group("enemies")
+func get_current_enemies() -> Array:
+	var all_enemies: Array = get_tree().get_nodes_in_group("enemies")
+	var alive_enemies: Array
+	for enemy: Enemy in all_enemies:
+		if enemy.stats.is_alive():
+			alive_enemies.append(enemy)
+	return alive_enemies
 
-	# Connect click signals for enemy selection
-	for enemy: Enemy in enemy_nodes:
-		if enemy.has_signal("clicked") and not enemy.clicked.has_connections():
+func gather_enemies() -> void:
+	var enemies: Array = get_current_enemies()
+
+	for enemy: Enemy in enemies:
+		if enemy.has_signal("clicked") and not enemy.clicked.is_connected(_on_enemy_clicked):
 			enemy.clicked.connect(_on_enemy_clicked.bind(enemy))
+		if enemy.has_signal("died") and not enemy.died.is_connected(_on_enemy_died):
+			enemy.died.connect(_on_enemy_died)
 
 	selected_target = get_first_alive_enemy()
 	highlight_selected_target()
+
+func _on_enemy_died(enemy: Enemy) -> void:
+	if enemy_nodes.has(enemy):
+		enemy_nodes.erase(enemy)
 
 func _on_enemy_clicked(enemy: Node) -> void:
 	# Player selects a target by clicking
@@ -36,7 +49,7 @@ func highlight_selected_target() -> void:
 		if !selected_target.stats.is_alive():
 			return
 	# Remove highlight from all enemies
-	for enemy: Enemy in enemy_nodes:
+	for enemy: Enemy in get_current_enemies():
 		if enemy.has_method("set_highlighted"):
 			enemy.set_highlighted(false)
 
@@ -129,10 +142,10 @@ func get_first_alive_player() -> Node:
 	return null
 
 func get_first_alive_enemy() -> Node:
-	for enemy: Enemy in enemy_nodes:
-		if is_instance_valid(enemy):
-			if enemy.stats and enemy.stats.is_alive():
-				return enemy
+	var enemies: Array = get_current_enemies()
+	for enemy: Enemy in enemies:
+		if enemy.stats and enemy.stats.is_alive():
+			return enemy
 	return null
 
 func calculate_damage(roll_data: Dictionary, attacker_stats: EntityStats, defender_stats: EntityStats) -> Dictionary:

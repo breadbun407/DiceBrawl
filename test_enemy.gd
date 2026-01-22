@@ -46,7 +46,7 @@ func set_highlighted(highlighted: bool) -> void:
 	# Visual feedback
 	if highlighted:
 		sprite.material.set_shader_parameter("outline_width", 2.0)
-		print("Highlighted: " + str(self.name))
+		#print("Highlighted: " + str(self.name))
 	else:
 		sprite.material.set_shader_parameter("outline_width", 0.0)
 

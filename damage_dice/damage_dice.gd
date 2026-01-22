@@ -3,6 +3,7 @@ class_name DamageDie
 
 signal settled
 signal clicked
+signal cleaned(die: DamageDie)
 
 var velocity: Vector2 = Vector2.ZERO
 var angular_velocity: float = 0.0
@@ -218,4 +219,5 @@ func safe_free() -> void:
 	if is_being_freed:
 		return
 	is_being_freed = true
+	cleaned.emit(self)
 	queue_free()
